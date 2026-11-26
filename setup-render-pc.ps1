@@ -25,7 +25,9 @@ if (-not $SkipWinget) {
 Write-Host "`n=== 2) Installing puppeteer-core ==="
 npm install
 
-Write-Host "`n=== 3) Opening Windows Firewall port $Port for $LanSubnet (Private network only) ==="
+Write-Host "`n=== 3) Opening Windows Firewall port $Port for $LanSubnet (removing any node.exe Block rules) ==="
+Get-NetFirewallApplicationFilter | Where-Object { $_.Program -like "*node.exe" } |
+  Get-NetFirewallRule | Where-Object { $_.Action -eq "Block" } | Remove-NetFirewallRule -ErrorAction SilentlyContinue
 Remove-NetFirewallRule -DisplayName "LAN GPU Render Worker" -ErrorAction SilentlyContinue
 New-NetFirewallRule `
   -DisplayName "LAN GPU Render Worker" `
@@ -34,7 +36,7 @@ New-NetFirewallRule `
   -Protocol TCP `
   -LocalPort $Port `
   -RemoteAddress $LanSubnet `
-  -Profile Private | Out-Null
+  -Profile Any | Out-Null
 
 Write-Host "`n=== 4) Generating local shared token (.token) ==="
 $TokenFile = Join-Path $RepoDir ".token"

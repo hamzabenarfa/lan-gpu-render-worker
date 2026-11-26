@@ -92,6 +92,8 @@ just qa --aspect 16x9 specs/<chapter>.json
 
 ## Notes for GTX 1080 Ti (Pascal)
 
+- **FFmpeg version:** FFmpeg `9.x` requires NVENC API `13.1` (driver `610+`). GTX 1080 Ti on driver `560.94` supports NVENC API `12.2` — if `test-gpu.mjs` fails NVENC on a newer FFmpeg, install `winget install -e --id Gyan.FFmpeg --version 7.1`.
+- **Optimal workers:** Measured peak on GTX 1080 Ti is **`WK=2`** (`33.7 fps` with WebCodecs zero-copy, `13–15 fps` with raw NVENC). Higher worker counts add CPU contention and slow renders down.
 - **NVENC (`h264_nvenc`):** Pascal supports `-bf 3 -b_ref_mode middle`, `-spatial-aq 1`, and `-temporal-aq 1`. Avoid `-b_ref_mode each` (Turing+ only).
 - **Whisper (`faster-whisper` on CUDA):** If you also run `faster-whisper` on a GTX 1080 Ti (CUDA compute capability `6.1`), use `device="cuda"` with `compute_type="int8"` (or `"float32"`). Avoid `float16` because Pascal cards do not have FP16 Tensor Cores.
 - **Full desktop control:** If you want to run full CLI commands directly on the desktop PC instead of HTTP offloading, use **RustDesk** or **Parsec** rather than headless SSH so your interactive GPU session stays active.
@@ -100,7 +102,8 @@ just qa --aspect 16x9 specs/<chapter>.json
 
 ## Troubleshooting
 
-- **Cannot reach `http://<IP>:8787/health` from laptop:** Check that Windows network profile is **Private** (not Public), and re-run `setup-render-pc.ps1 -SkipWinget` to refresh the firewall rule.
+- **Cannot reach `http://<IP>:8787/health` from laptop:** Windows creates an automatic inbound **Block** rule for `node.exe` if the Defender popup is dismissed, and Block rules override Allow rules. Re-run `setup-render-pc.ps1 -SkipWinget` in Admin PowerShell to remove `node.exe` Block rules and refresh the port `8787` rule.
+- **Worker freezes mid-render:** Clicking inside `start-worker.bat` pauses the console via Windows QuickEdit Mode. Press `Esc` or `Enter` in the window to unpause, and disable QuickEdit Mode in console properties.
 - **WebGL prints `SwiftShader`:** You launched the script from SSH (`Session 0`) or a locked desktop. Run `node test-gpu.mjs` inside a normal logged-in Windows desktop terminal.
 - **Check health manually from Linux:**
   ```bash

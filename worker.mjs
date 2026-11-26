@@ -12,8 +12,8 @@ import { pipeline } from "node:stream/promises";
 const WORKER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const JOBS_DIR = path.join(WORKER_DIR, "jobs");
 const PORT = Number(process.env.PORT || 8787);
-const DEFAULT_WK = Number(process.env.WK || 4); // GTX 1080 Ti handles 4 parallel workers smoothly
-const MAX_WK = Number(process.env.MAX_WK || 6);
+const DEFAULT_WK = Number(process.env.WK || 2); // Measured peak on GTX 1080 Ti (both WebCodecs and raw NVENC)
+const MAX_WK = Number(process.env.MAX_WK || 8);
 const JOB_TTL_MS = 6 * 60 * 60 * 1000; // Auto-clean finished jobs after 6 hours
 
 function loadToken() {
